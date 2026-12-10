@@ -3,9 +3,9 @@
 Minimal test firmware for a **NUCLEO-N657X0-Q** with an **INNO-MAKER CAM-IMX335-5MP**.
 Press B1 to capture an image; a Python receiver validates it and saves a PNG.
 
-The ISP produces a 320×240 RGB888 frame. The demo extracts its centered 240×240
-square and downsamples it to 64×64. It sends this image and its histogram over
-the ST-LINK virtual COM port. It is not a full-frame viewer.
+The ISP produces a 320×240 RGB888 frame. The demo sends that frame without
+further cropping or resizing, plus its histogram, over the ST-LINK virtual COM
+port. This is not the sensor's full-resolution frame.
 
 ## Requirements
 
@@ -54,9 +54,13 @@ Press and release B1. The receiver reports the saved PNG path. Use the serial
 device assigned by your operating system if it is not `/dev/ttyACM0`. Close
 other serial programs first.
 
-The link uses 57,600 baud, 8N1, without flow control. The receiver validates the
+The link uses 115,200 baud, 8N1, without flow control. Each transfer takes about
+21 seconds. The receiver validates the
 packet CRC and histogram before saving. It sends an acknowledgment so the board
 can report transfer success.
+
+Firmware and receiver use the CAM2 protocol with 32-bit histogram bins. Update
+both together; the previous CAM1 receiver is incompatible.
 
 ## Verify the code without hardware
 
@@ -81,5 +85,5 @@ Install a host C compiler (`cc`) alongside the Python requirements.
 - `firmware/Appli/Core/Src/camera_app.c`: B1, LEDs, and capture workflow.
 - `firmware/Appli/Core/Src/camera_capture.c`: sensor, ISP, and snapshot setup.
 - `firmware/Appli/Core/Src/camera_transfer.c`: UART protocol.
-- `firmware/Appli/Core/Src/camera_preprocess.c`: crop and histogram.
+- `firmware/Appli/Core/Src/camera_preprocess.c`: histogram and unused crop/resize helper.
 - `camera_receiver.py`: host-side validation and PNG saving.

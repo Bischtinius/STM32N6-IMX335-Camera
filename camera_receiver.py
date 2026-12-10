@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Receive and verify center-cropped, resized 64×64 camera images over UART."""
+"""Receive and verify 320×240 RGB888 ISP frames over UART."""
 
 import argparse
 import struct
@@ -10,14 +10,15 @@ from pathlib import Path
 
 from PIL import Image
 
-MAGIC = b"CAM1"
+MAGIC = b"CAM2"
 HEADER = struct.Struct("<4sIHHBIII")
 ACK = struct.Struct("<4sIB")
-WIDTH = HEIGHT = 64
+WIDTH = 320
+HEIGHT = 240
 RGB888 = 1
 IMAGE_BYTES = WIDTH * HEIGHT * 3
-HISTOGRAM = struct.Struct("<768H")
-BAUD_RATE = 57600
+HISTOGRAM = struct.Struct("<768I")
+BAUD_RATE = 115200
 
 
 class CaptureError(Exception):
@@ -86,10 +87,10 @@ def receive_capture(port, directory):
             raise CaptureError(f"failed to save image: {exc}") from exc
     except CaptureError:
         if capture_id is not None:
-            port.write(ACK.pack(b"ACK1", capture_id, 0))
+            port.write(ACK.pack(b"ACK2", capture_id, 0))
         raise
 
-    if port.write(ACK.pack(b"ACK1", capture_id, 1)) != ACK.size:
+    if port.write(ACK.pack(b"ACK2", capture_id, 1)) != ACK.size:
         raise CaptureError(f"image saved to {path}, but acknowledgment was incomplete")
     return path
 

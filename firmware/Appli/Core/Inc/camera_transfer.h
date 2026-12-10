@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "camera_preprocess.h"
+#include "camera_capture.h"
 
 /** Initialize the ST-LINK virtual COM port for camera results. */
 bool camera_transfer_init(void);
@@ -12,7 +12,7 @@ bool camera_transfer_init(void);
  * Call service between bounded writes and while waiting for acknowledgment.
  * The optional callback must return promptly and must not use this UART.
  */
-bool camera_transfer_send(uint32_t id, const uint8_t image[CAMERA_IMAGE_BYTES],
-                          const uint16_t histogram[3][256], void (*service)(void));
+bool camera_transfer_send(uint32_t id, const uint8_t image[CAMERA_FRAME_BYTES],
+                          const uint32_t histogram[3][256], void (*service)(void));
 
 #endif

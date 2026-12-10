@@ -9,8 +9,8 @@ support code.
   privileged DCMIPP master access, disabled CPU data cache, and RGB swap.
 - Require a full board-and-camera power cycle before startup. MCU reset is not
   a supported recovery method.
-- The application center-crops a 320×240 RGB888 frame to 240×240, then resizes
-  it to 64×64. Do not describe it as a full-frame or literal 64×64 pixel crop.
+- The application sends the 320×240 RGB888 ISP frame without further cropping
+  or resizing. Do not describe it as the sensor's full-resolution frame.
 - Build and test using the commands in `README.md`.
 - Preserve upstream copyright and license files. The root MIT license applies
   only to project-owned code, not bundled ST components.

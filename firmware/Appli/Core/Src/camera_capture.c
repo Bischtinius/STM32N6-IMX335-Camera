@@ -61,7 +61,7 @@ bool camera_capture_init(void)
   pipe.output_height = CAMERA_FRAME_HEIGHT;
   pipe.output_format = DCMIPP_PIXEL_PACKER_FORMAT_RGB888_YUV444_1;
   pipe.output_bpp = 3;
-  /* Match the RGB byte order expected by preprocessing and the receiver. */
+  /* Match the RGB byte order expected by the receiver. */
   pipe.enable_swap = 1;
   if (CMW_CAMERA_SetPipeConfig(DCMIPP_PIPE2, &pipe, &pitch) != CMW_ERROR_NONE ||
       pitch != CAMERA_FRAME_STRIDE) return false;

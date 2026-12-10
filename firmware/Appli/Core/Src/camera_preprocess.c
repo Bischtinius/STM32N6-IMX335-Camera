@@ -91,9 +91,10 @@ bool camera_preprocess(const uint8_t *frame, uint16_t width, uint16_t height,
   return true;
 }
 
-void camera_histogram(const uint8_t image[CAMERA_IMAGE_BYTES], uint16_t counts[3][256])
+void camera_histogram(const uint8_t *image, size_t pixel_count, uint32_t counts[3][256])
 {
-  memset(counts, 0, 3U * 256U * sizeof(uint16_t));
-  for (size_t i = 0; i < CAMERA_IMAGE_BYTES; ++i)
-    ++counts[i % 3U][image[i]];
+  memset(counts, 0, 3U * 256U * sizeof(uint32_t));
+  for (size_t i = 0; i < pixel_count; ++i)
+    for (unsigned channel = 0; channel < 3U; ++channel)
+      ++counts[channel][image[i * 3U + channel]];
 }

@@ -12,9 +12,7 @@
 #define DEBOUNCE_MS 30U
 #define TRANSFER_BLINK_MS 250U
 
-static uint8_t output[CAMERA_IMAGE_BYTES];
-static uint8_t workspace[CAMERA_FRAME_HEIGHT * CAMERA_IMAGE_SIDE * 3U];
-static uint16_t histogram[3][256];
+static uint32_t histogram[3][256];
 static uint32_t capture_id;
 static uint32_t button_changed;
 static uint32_t transfer_started;
@@ -91,18 +89,17 @@ void camera_app_poll(void)
 
   show(BLUE | GREEN);
   const uint8_t *frame = camera_capture_frame(NULL);
-  if (!frame || !camera_preprocess(frame, CAMERA_FRAME_WIDTH, CAMERA_FRAME_HEIGHT,
-                                    CAMERA_FRAME_STRIDE, workspace, sizeof(workspace), output))
+  if (!frame)
   {
     indicate(RED);
   }
   else
   {
-    camera_histogram(output, histogram);
+    camera_histogram(frame, CAMERA_FRAME_WIDTH * CAMERA_FRAME_HEIGHT, histogram);
     indicate(GREEN);
     show(GREEN);
     transfer_started = HAL_GetTick();
-    bool sent = camera_transfer_send(++capture_id, output, histogram, service_transfer);
+    bool sent = camera_transfer_send(++capture_id, frame, histogram, service_transfer);
     if (!sent) indicate(BLUE | RED);
   }
   show(GREEN);

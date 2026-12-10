@@ -12,6 +12,7 @@ static unsigned transfers, failures;
 static bool transfer_active, isp_failure, isp_failed;
 static unsigned transfer_polls, service_returns, fatal_delays;
 static jmp_buf fatal_exit;
+static uint8_t frame[CAMERA_FRAME_BYTES];
 
 uint32_t HAL_GetTick(void) { return ticks; }
 void HAL_Delay(uint32_t delay)
@@ -53,14 +54,15 @@ bool camera_capture_poll(void)
 const uint8_t *camera_capture_frame(void (*service)(void))
 {
   assert(service == NULL);
-  static uint8_t frame[CAMERA_FRAME_HEIGHT * CAMERA_FRAME_STRIDE];
   return frame;
 }
 bool camera_transfer_init(void) { return true; }
-bool camera_transfer_send(uint32_t id, const uint8_t image[CAMERA_IMAGE_BYTES],
-                          const uint16_t histogram[3][256], void (*service)(void))
+bool camera_transfer_send(uint32_t id, const uint8_t image[CAMERA_FRAME_BYTES],
+                          const uint32_t histogram[3][256], void (*service)(void))
 {
-  (void)image; (void)histogram;
+  assert(image == frame);
+  for (unsigned channel = 0; channel < 3U; ++channel)
+    assert(histogram[channel][0] == CAMERA_FRAME_WIDTH * CAMERA_FRAME_HEIGHT);
   assert(id == ++transfers && service != NULL);
   transfer_active = true;
   uint32_t start = ticks;

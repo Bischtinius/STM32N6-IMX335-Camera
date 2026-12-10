@@ -15,7 +15,7 @@ bool camera_preprocess(const uint8_t *frame, uint16_t width, uint16_t height,
                        size_t stride, uint8_t *workspace, size_t workspace_size,
                        uint8_t output[CAMERA_IMAGE_BYTES]);
 
-/* Count the RGB values in one processed image; each channel totals 4096. */
-void camera_histogram(const uint8_t image[CAMERA_IMAGE_BYTES], uint16_t counts[3][256]);
+/** Count pixel_count packed RGB888 pixels into 32-bit bins per channel. */
+void camera_histogram(const uint8_t *image, size_t pixel_count, uint32_t counts[3][256]);
 
 #endif

@@ -26,7 +26,7 @@ class CameraPreprocessTests(unittest.TestCase):
         cls.lib.camera_preprocess.argtypes = [ctypes.c_void_p, ctypes.c_uint16, ctypes.c_uint16,
                                              ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t,
                                              ctypes.c_void_p]
-        cls.lib.camera_histogram.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        cls.lib.camera_histogram.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p]
 
     @classmethod
     def tearDownClass(cls):
@@ -60,14 +60,22 @@ class CameraPreprocessTests(unittest.TestCase):
         expected = Image.frombytes("RGB", (4, 2), row[:12] * 2).resize(
             (64, 64), Image.Resampling.BILINEAR, box=(1, 0, 3, 2)).tobytes()
         self.assertLessEqual(max(abs(a - b) for a, b in zip(result, expected)), 1)
-        counts = ((ctypes.c_uint16 * 256) * 3)()
-        self.lib.camera_histogram(ctypes.create_string_buffer(result), counts)
+        counts = ((ctypes.c_uint32 * 256) * 3)()
+        self.lib.camera_histogram(ctypes.create_string_buffer(result), 4096, counts)
         self.assertEqual([sum(channel) for channel in counts], [4096] * 3)
         for channel in range(3):
             expected = [0] * 256
             for value in result[channel::3]:
                 expected[value] += 1
             self.assertEqual(list(counts[channel]), expected)
+
+    def test_full_frame_histogram_does_not_overflow(self):
+        counts = ((ctypes.c_uint32 * 256) * 3)()
+        pixels = ctypes.create_string_buffer(bytes([12, 34, 56]) * 76800)
+        self.lib.camera_histogram(pixels, 76800, counts)
+        self.assertEqual([sum(channel) for channel in counts], [76800] * 3)
+        self.assertEqual([counts[c][value] for c, value in enumerate((12, 34, 56))],
+                         [76800] * 3)
 
     def test_rejects_short_stride_and_workspace(self):
         frame = ctypes.create_string_buffer(12)
